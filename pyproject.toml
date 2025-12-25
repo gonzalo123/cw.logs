@@ -1,0 +1,22 @@
+[project]
+name = "cw-logs"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Gonzalo Ayuso",email = "gonzalo123@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "boto3 (>=1.42.9,<2.0.0)",
+    "click (>=8.3.1,<9.0.0)",
+    "strands-agents-tools (>=0.2.17,<0.3.0)"
+]
+
+[tool.poetry]
+packages = [{include = "cw"}]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
