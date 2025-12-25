@@ -18,55 +18,31 @@ What if you could ask: "What errors occurred in the last 2 hours?" and get an in
 
 The tool implements two interaction modes: direct CLI queries and an interactive agent.
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                   CLI Commands                          │
-├──────────────────┬──────────────────────────────────────┤
-│  log command     │  agent command                       │
-│  (direct query)  │  (interactive agent)                 │
-└────────┬─────────┴──────────────┬───────────────────────┘
-         │                        │
-         │                        │
-         ▼                        ▼
-┌────────────────────────────────────────────────────────┐
-│           CloudWatch Insights Query Layer              │
-│  • Recursive chunking for large datasets               │
-│  • Handles 10k+ result limits automatically            │
-└────────────────────┬───────────────────────────────────┘
-                     │
-                     ▼
-         ┌───────────────────────┐
-         │  Dataset Size Check   │
-         └───────┬───────────────┘
-                 │
-      ┌──────────┴──────────┐
-      ▼                     ▼
-┌─────────────┐      ┌──────────────────────┐
-│ Single      │      │ Parallel Processing  │
-│ Agent       │      │ (Worker-Coordinator) │
-│ (<2k logs)  │      │ (>2k logs)           │
-└──────┬──────┘      └──────┬───────────────┘
-       │                    │
-       │              ┌─────┴──────┐
-       │              ▼            ▼
-       │        ┌──────────┐ ┌──────────┐
-       │        │ Worker 1 │ │ Worker N │
-       │        │ (chunk)  │ │ (chunk)  │
-       │        └────┬─────┘ └─────┬────┘
-       │             │             │
-       │             └──────┬──────┘
-       │                    ▼
-       │            ┌───────────────┐
-       │            │  Coordinator  │
-       │            │  Synthesizer  │
-       │            └───────┬───────┘
-       │                    │
-       └────────────────────┴──────────────┐
-                                           ▼
-                                    ┌─────────────┐
-                                    │ AWS Bedrock │
-                                    │ Claude 4.5  │
-                                    └─────────────┘
+```mermaid
+flowchart TD
+    %% Top entry points
+    A["CLI Commands"] --> B["log command (direct query)"]
+    A --> C["agent command (interactive agent)"]
+
+    %% Query layer
+    B --> D["CloudWatch Insights Query Layer"]
+    C --> D
+
+    %% Size check + branching
+    D --> E{"Dataset Size Check"}
+    E -->|"< 2k logs"| F["Single Agent"]
+    E -->|"> 2k logs"| G["Parallel Processing (Worker-Coordinator)"]
+
+    %% Workers and coordinator
+    G --> W1["Worker 1 (chunk)"]
+    G --> WN["Worker N (chunk)"]
+    W1 --> H["Coordinator Synthesizer"]
+    WN --> H
+
+    %% Bedrock
+    F --> I["AWS Bedrock Claude 4.5"]
+    H --> I
+
 ```
 
 ### Key Components
